@@ -1,0 +1,35 @@
+partdown 3
+part "Cuerpo" {
+  material "PLA"
+  color "#2a9d8f"
+  made by print(walls: 2, infill: 10, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+  param radio = 46 mm in 44..49 mm "Radio del anillo grande"
+  param cubierta = 5 mm in 4..6 mm "Grueso de la cubierta"
+  let z0 = 60 mm
+  // Cubierta que cierra el chasis y deja a la vista las orugas.
+  sketch cubierta_planta on xy(z0) { c = rect(166 mm, 56 mm, center: [-3 mm, 0], corner: 16 mm) }
+  tapa = extrude(cubierta_planta, cubierta)
+  // Tres anillos, como los de una oruga de jardín.
+  sketch anillos_perfil on xz { a = path([0, z0], line([radio - 4 mm, z0]), arc([radio - 5 mm, 82 mm], through: [radio, 72 mm]), arc([radio - 11 mm, 103 mm], through: [radio - 2.5 mm, 91 mm]), arc([10 mm, 122 mm], through: [radio - 17 mm, 115 mm]), line([0, 122 mm])) }
+  anillos = revolve(anillos_perfil, axis: y)
+  // Hombros que separan los brazos del cuerpo.
+  sketch hombros_perfil on xz(44.2 mm) { h = circle(d: 19 mm, center: [14 mm, 95 mm]) }
+  hombros = extrude(hombros_perfil, 88.4 mm, down: true)
+  // El eje de los brazos entra con su lado plano hacia abajo y no gira.
+  sketch hombro_eje on xz { d = circle(d: 8.25 mm, center: [14 mm, 95 mm]) & rect(20 mm, 20 mm, center: [14 mm, 95 mm + 10 mm - 3.3 mm]) }
+  eje_brazos = cut(hombro_eje)
+  // Tubo por donde pasa el cuello.
+  sketch cuello_planta on xy { c = circle(d: 10.8 mm) }
+  paso_cuello = cut(cuello_planta)
+  // Ranuras de las pestañas del chasis.
+  sketch ranuras_planta on xy { r = rect(3.6 mm, 14.8 mm, center: [-78.5 mm, 0]) + rect(3.6 mm, 14.8 mm, center: [72.5 mm, 0]) }
+  ranuras = cut(ranuras_planta)
+  suave = fillet(edges(tapa.top, tapa.sides), 2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hombros_eje = place(origin: [14 mm, 0, 95 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame cuello = place(origin: [0, 0, 122 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame hombro_izq = place(origin: [14 mm, 44.5 mm, 95 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame hombro_der = place(origin: [14 mm, -53.5 mm, 95 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, z0], z: [0, 0, -1])
+}

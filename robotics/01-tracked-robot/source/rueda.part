@@ -1,0 +1,20 @@
+partdown 3
+part "Rueda de apoyo" {
+  material "PETG"
+  color "#2a9d8f"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param radio = 12 mm in 10..14 mm "Radio"
+  param ancho = 22.8 mm in 20..24 mm "Ancho"
+  let cubo = 26.9 mm
+  // Media rueda que gira alrededor del eje; el cubo la separa del chasis.
+  sketch perfil on xz { p = polygon([[0, 0], [radio - 1 mm, 0], [radio, 1 mm], [radio, ancho - 1 mm], [radio - 1 mm, ancho], [7 mm, ancho], [7 mm, cubo], [0, cubo]]) }
+  rueda = revolve(perfil, axis: y)
+  sketch d_planta on xy { d = circle(d: 8.3 mm) & rect(20 mm, 20 mm, center: [0, 10 mm - 3.35 mm]) }
+  agujero = cut(d_planta)
+  // Adorno y menos plástico: agujeros que dejan ver el giro.
+  sketch rayos_planta on xy(14 mm) { v = spin(circle(d: 3.6 mm, center: [7.8 mm, 0]), count: 5) }
+  rayos = cut(rayos_planta, depth: 14 mm)
+  frame eje = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

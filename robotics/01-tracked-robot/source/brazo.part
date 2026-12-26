@@ -1,0 +1,24 @@
+partdown 3
+part "Brazo" {
+  material "PETG"
+  color "#e9694a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param largo = 34 mm in 28..38 mm "Del hombro al codo"
+  param grueso = 9 mm in 7..9 mm "Grueso"
+  param apriete = 7.9 mm in 7.6..8.1 mm "Agujero del hombro"
+  // Todo el brazo es una sola silueta: se imprime acostado y sin soportes.
+  sketch silueta on xy {
+    hombro = circle(d: 18 mm)
+    tramo = slot(from: [0, 0], to: [largo - 9 mm, 0], width: 13 mm, end_width: 8 mm)
+    cuello = rect(9 mm, 3.8 mm, center: [largo - 5 mm, 0])
+    codo = circle(d: 8 mm, center: [largo, 0])
+    agujero = circle(d: apriete)
+    ranura = rect(10 mm, 1.6 mm, center: [-7 mm, 0])
+    outline = hombro + tramo + cuello + codo - agujero - ranura
+  }
+  brazo = extrude(silueta, grueso)
+  frame hombro = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame codo = place(origin: [largo, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [largo / 2, 0, 0], z: [0, 0, -1])
+}

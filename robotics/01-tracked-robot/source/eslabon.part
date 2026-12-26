@@ -1,0 +1,65 @@
+partdown 3
+part "Eslabón de la oruga" {
+  material "PETG"
+  color "#33363d"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param paso = 16 mm in 15..18 mm "Paso de la oruga"
+  param radio = 3.2 mm in 3..3.6 mm "Radio de la bisagra"
+  param agujero = 2.3 mm in 2..2.8 mm "Agujero para el filamento de 1.75"
+  param ancho = 28 mm in 26..30 mm "Ancho de la oruga"
+  param holgura = 0.4 mm in 0.2..0.7 mm "Holgura entre bisagras"
+  let libre = radio + 1 mm
+  let macho = 8.6 mm
+  let guia = [[4.4 mm, radio], [paso - 4.4 mm, radio], [paso - 4.4 mm, 2 * radio], [paso - 5.3 mm, 2 * radio + 4.5 mm], [5.3 mm, 2 * radio + 4.5 mm], [4.4 mm, 2 * radio]]
+
+  // La placa que pisa el suelo.
+  sketch planta on xy { outline = rect(paso, ancho, center: [paso / 2, 0]) }
+  placa = extrude(planta, 2 * radio)
+
+  // Ventana por donde entra el diente de la rueda motriz.
+  sketch ventana_planta on placa.top { v = rect(3 * paso, 10.4 mm, center: [paso / 2, 0]) }
+  ventana = cut(ventana_planta)
+
+  // Espacio para que gire la bisagra del eslabón de atrás.
+  sketch giro_a1 on xz(-macho) { s = circle(r: libre, center: [0, radio]) + rect(8 mm, 4 * radio, center: [-4 mm, radio]) }
+  hueco_a1 = cut(giro_a1, depth: ancho / 2 - macho)
+  sketch giro_a2 on xz(ancho / 2) { s = circle(r: libre, center: [0, radio]) + rect(8 mm, 4 * radio, center: [-4 mm, radio]) }
+  hueco_a2 = cut(giro_a2, depth: ancho / 2 - macho)
+
+  // Espacio para que gire la bisagra del eslabón de adelante.
+  sketch giro_b on xz(macho + holgura) { s = circle(r: libre, center: [paso, radio]) + rect(8 mm, 4 * radio, center: [paso + 4 mm, radio]) }
+  hueco_b = cut(giro_b, depth: 2 * (macho + holgura))
+
+  // Bisagra central: es el rodillo que empujan los dientes.
+  sketch rodillo_perfil on xz(-macho) { s = circle(r: radio, center: [0, radio]) + rect(4 mm, radio, center: [0, radio / 2]) }
+  rodillo = extrude(rodillo_perfil, 2 * macho)
+
+  // Bisagras de los lados.
+  sketch lado1 on xz(-ancho / 2) { s = circle(r: radio, center: [paso, radio]) + rect(4 mm, radio, center: [paso, radio / 2]) }
+  bisagra1 = extrude(lado1, ancho / 2 - macho - holgura)
+  sketch lado2 on xz(macho + holgura) { s = circle(r: radio, center: [paso, radio]) + rect(4 mm, radio, center: [paso, radio / 2]) }
+  bisagra2 = extrude(lado2, ancho / 2 - macho - holgura)
+
+  // Guías que evitan que la oruga se salga de las ruedas.
+  sketch guia1 on xz(-ancho / 2) { g = polygon(guia) }
+  labio1 = extrude(guia1, 1.8 mm)
+  sketch guia2 on xz(ancho / 2 - 1.8 mm) { g = polygon(guia) }
+  labio2 = extrude(guia2, 1.8 mm)
+
+  // Ranura de agarre en el lado que toca el suelo.
+  sketch ranura_perfil on xz(ancho / 2) { r = rect(3 mm, 2 mm, center: [paso / 2, 0]) }
+  ranura = cut(ranura_perfil, depth: ancho)
+
+  // Agujeros de los pasadores: entran por un lado y no salen por el otro.
+  sketch pasador_perfil on xz(ancho / 2) { a = circle(d: agujero, center: [0, radio]) + circle(d: agujero, center: [paso, radio]) }
+  agujeros = cut(pasador_perfil, depth: ancho / 2 + 9.6 mm)
+  // why: el final es un cono; el filamento se atora ahí aunque la impresora deje el agujero un poco grande o chico.
+  sketch cono_perfil on xy(radio) { c = polygon([[paso, 9.5 mm], [paso + agujero / 2, 9.5 mm], [paso + 0.75 mm, 13.2 mm], [paso, 13.2 mm]]) }
+  cono = cut(cono_perfil, axis: y, at: paso)
+  frame eje_a = place(origin: [0, 0, radio], z: [0, 1, 0], x: [1, 0, 0])
+  frame eje_pasador = place(origin: [0, -0.8 mm, radio], z: [0, 1, 0], x: [1, 0, 0])
+  frame eje_b = place(origin: [paso, 0, radio], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(placa.bottom, at: [paso / 2, 0])
+}

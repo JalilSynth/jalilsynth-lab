@@ -1,0 +1,51 @@
+partdown 3
+part "Cabeza" {
+  material "PLA"
+  color "#f4ead6"
+  made by print(walls: 3, infill: 10, layer: 0.16 mm)
+  or made by print(process: "SLA"), material "Tough resin" (density: 1180 kg/m3, modulus: 2.2 GPa, yield: 45 MPa)
+  param ancho = 70 mm in 66..74 mm "Ancho"
+  param alto = 62 mm in 56..68 mm "Alto"
+  param fondo_cara = 15 mm in 13..18 mm "Hondura de la cara"
+  let grueso = 46 mm
+  // Se imprime acostada sobre la nuca, con la cara hacia arriba.
+  sketch frente on xy { f = rect(ancho, alto, center: [0, alto / 2], corner: 27 mm) }
+  casco = extrude(frente, grueso)
+  nuca = chamfer(edges(casco.start, casco.sides), 7 mm)
+  marco = fillet(edges(casco.end, casco.sides), 6 mm)
+  // Cara hundida: vista de lejos parece salida, y eso hace que te siga.
+  let rc = (25 mm * 25 mm + fondo_cara * fondo_cara) / (2 * fondo_cara)
+  sketch cara_perfil on xz(-alto / 2) { c = circle(r: rc, center: [0, grueso - fondo_cara + rc]) & rect(100 mm, 200 mm, center: [50 mm, 60 mm]) }
+  cara = cut(cara_perfil, axis: y)
+  // Ojos: dos cuencas con la pupila en el fondo.
+  let ojo_x = 10.5 mm
+  let ojo_y = alto / 2 + 4 mm
+  let ojo_z = 34.5 mm
+  sketch ojo1_perfil on xz(-ojo_y) { c = circle(r: 7.5 mm, center: [ojo_x, ojo_z]) & rect(20 mm, 40 mm, center: [ojo_x + 10 mm, ojo_z]) }
+  ojo1 = cut(ojo1_perfil, axis: y, at: ojo_x)
+  sketch ojo2_perfil on xz(-ojo_y) { c = circle(r: 7.5 mm, center: [-ojo_x, ojo_z]) & rect(20 mm, 40 mm, center: [-ojo_x + 10 mm, ojo_z]) }
+  ojo2 = cut(ojo2_perfil, axis: y, at: -ojo_x)
+  // Fondo plano de cada ojo: ahí se pinta la pupila con plumón negro, sin piezas sueltas.
+  sketch pupilas_planta on xy(34.5 mm) { p = circle(d: 7.2 mm, center: [ojo_x, ojo_y]) + circle(d: 7.2 mm, center: [-ojo_x, ojo_y]) }
+  pupilas = cut(pupilas_planta, depth: 7.7 mm)
+  color pupilas.floor "#23262c"
+  // Boca y nariz, también hundidas.
+  boca = cut(along: spline([[-9.5 mm, 20 mm, 35 mm], [-5 mm, 16.4 mm, 35.5 mm], [0, 15.2 mm, 35.8 mm], [5 mm, 16.4 mm, 35.5 mm], [9.5 mm, 20 mm, 35 mm]]), d: 2.6 mm)
+  // why: las antenas son parte de la cabeza, cortas, gruesas y redondas, para que no se rompan ni piquen.
+  sketch antenas_planta on xy {
+    tallo = slot(from: [13 mm, alto - 8 mm], to: [17 mm, alto + 9 mm], width: 8 mm)
+    punta = circle(d: 14 mm, center: [17.6 mm, alto + 11.5 mm])
+    una = round(tallo + punta, 1.5 mm)
+    outline = una + mirror(una, across: y)
+  }
+  antenas = extrude(antenas_planta, 11 mm)
+  antenas_suaves = fillet(edges(antenas.end, antenas.sides), 2.4 mm)
+  antenas_base = chamfer(edges(antenas.start, antenas.sides), 0.8 mm)
+  // Entrada del cuello.
+  sketch cuello_planta on xz { q = rect(7.4 mm, 7.4 mm, center: [0, 18 mm]) }
+  cuello = cut(cuello_planta, depth: 15 mm)
+  sketch chaveta_planta on xy(30 mm) { c = circle(d: 2.2 mm, center: [0, 6 mm]) }
+  chaveta = cut(chaveta_planta, depth: 30 mm)
+  frame base = place(origin: [0, 0, 18 mm], z: [0, 1, 0], x: [0, 0, 1])
+  frame print_bed = place(origin: [0, alto / 2, 0], z: [0, 0, -1])
+}

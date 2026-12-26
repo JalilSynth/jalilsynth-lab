@@ -1,0 +1,12 @@
+partdown 3
+part "Pasador (filamento de 1.75 mm)" {
+  material "PLA"
+  color "#f4ead6"
+  bought
+  designation "Filamento 1.75 mm x {largo:mm}"
+  param largo = 25.4 mm in 8..40 mm "Largo"
+  sketch p on xz(largo / 2) { c = circle(d: 1.75 mm) }
+  // why: se corta del mismo carrete con que se imprime; no hay que comprar tornillos.
+  cuerpo = extrude(p, largo, down: true)
+  frame centro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

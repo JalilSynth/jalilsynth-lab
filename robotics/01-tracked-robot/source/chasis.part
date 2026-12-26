@@ -1,0 +1,41 @@
+partdown 3
+part "Chasis" {
+  material "PETG"
+  color "#2a9d8f"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param ancho = 50 mm in 46..60 mm "Ancho"
+  param pared = 3 mm in 2.4..4 mm "Pared"
+  param eje_apoyo_z = 18.4 mm in 17..20 mm "Altura de los ejes de apoyo"
+  let fondo = 10 mm
+  let borde = 60 mm
+  // Perfil lateral: la nariz y la cola suben a 45 grados para no topar con el suelo.
+  sketch perfil on xz(ancho / 2) { p = polygon([[-70 mm, fondo], [60 mm, fondo], [74 mm, 24 mm], [74 mm, borde], [-80 mm, borde], [-80 mm, 20 mm]]) }
+  cuerpo = extrude(perfil, ancho, down: true)
+  hueco = shell(open: cuerpo.top, wall: pared)
+  // Pestañas que atraviesan la carrocería; una chaveta de filamento las sujeta.
+  sketch pestanas_planta on xy(borde - 6 mm) { a = rect(pared, 14 mm, center: [-80 mm + pared / 2, 0]) + rect(pared, 14 mm, center: [74 mm - pared / 2, 0]) }
+  pestanas = extrude(pestanas_planta, 6 mm + 9.5 mm)
+  sketch chaveta_perfil on yz(-100 mm) { c = circle(d: 1.95 mm, center: [0, borde + 6.4 mm]) }
+  chavetas = cut(chaveta_perfil)
+  // Ejes: tres de apoyo y el motriz.
+  sketch ejes_perfil on xz { e = repeat(circle(d: 8.5 mm), at: [[-26 mm, eje_apoyo_z], [0, eje_apoyo_z], [26 mm, eje_apoyo_z], [-58 mm, 33 mm]]) }
+  ejes = cut(ejes_perfil)
+  // Asientos octagonales de los bujes que tensan la oruga.
+  sketch tensor_perfil on xz { t = ngon(8, across: 19.4 mm, center: [57.2 mm, 30 mm]) }
+  tensor = cut(tensor_perfil)
+  // Poste donde se engancha la liga; la costilla lo sostiene del lado que se estira.
+  sketch poste_planta on xy(fondo + 1 mm) { p = circle(d: 8 mm, center: [40 mm, -13 mm]) }
+  poste = extrude(poste_planta, 29 mm)
+  sketch costilla_perfil on xz(15 mm) { c = polygon([[40 mm, fondo + 1 mm], [60.5 mm, fondo + 1 mm], [70.5 mm, 21 mm], [48.5 mm, 21 mm], [48.5 mm, 29 mm], [45 mm, 33.5 mm], [40 mm, 33.5 mm]]) }
+  costilla = extrude(costilla_perfil, 4 mm, down: true)
+  // Alma que une el poste con la pared: reparte el jalón entre muchas más capas.
+  sketch alma_perfil on yz(38 mm) { a = polygon([[-23 mm, fondo + 1 mm], [-10 mm, fondo + 1 mm], [-10 mm, 28 mm], [-13 mm, 33 mm], [-23 mm, 33 mm]]) }
+  alma = extrude(alma_perfil, 4 mm)
+  // Garganta para que la liga no se suba.
+  frame eje_poste = place(origin: [40 mm, -13 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  sketch cuello_bajo on xy(37 mm) { r = circle(d: 9 mm, center: [40 mm, -13 mm]) - circle(d: 6 mm, center: [40 mm, -13 mm]) }
+  garganta = cut(cuello_bajo, depth: 3 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, fondo], z: [0, 0, -1])
+}

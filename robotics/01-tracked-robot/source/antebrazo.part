@@ -1,0 +1,25 @@
+partdown 3
+part "Antebrazo con mano" {
+  material "PETG"
+  color "#f4ead6"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param largo = 30 mm in 24..36 mm "Del codo a la mano"
+  param grueso = 9 mm in 7..9 mm "Grueso"
+  param codo_d = 7.9 mm in 7.6..8.2 mm "Pinza del codo"
+  param mano_d = 7.6 mm in 6..9 mm "Lo que sujeta la mano"
+  // Dos pinzas unidas: una abraza el codo y la otra es la mano, donde cabe un lápiz.
+  sketch silueta on xy {
+    codo = circle(d: codo_d + 3.4 mm)
+    tramo = slot(from: [6 mm, 0], to: [largo - 6 mm, 0], width: 8 mm)
+    mano = circle(d: mano_d + 5.6 mm, center: [largo, 0])
+    hueco_codo = circle(d: codo_d)
+    boca_codo = polygon([[0, 0], [-10 mm, 20.5 mm], [-10 mm, -20.5 mm]])
+    hueco_mano = circle(d: mano_d, center: [largo, 0])
+    boca_mano = polygon([[largo, 0], [largo + 10 mm, 10.5 mm], [largo + 10 mm, -10.5 mm]])
+    outline = round(codo + tramo + mano - hueco_codo - boca_codo - hueco_mano - boca_mano, 0.8 mm)
+  }
+  antebrazo = extrude(silueta, grueso)
+  frame codo = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [largo / 2, 0, 0], z: [0, 0, -1])
+}

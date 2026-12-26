@@ -1,0 +1,10 @@
+partdown 3
+part "Liga chica enrollada" {
+  material "Natural rubber" (density: 950 kg/m3, modulus: 1.5 MPa, yield: 15 MPa)
+  color "#c9a66b"
+  bought
+  // Llanta de hule sobre el eje central: mueve el disco del cuello por fricción.
+  sketch perfil on xz(-18 mm) { a = circle(d: 10 mm) - (circle(d: 8 mm) & rect(20 mm, 20 mm, center: [0, 6.8 mm])) }
+  llanta = extrude(perfil, 3 mm, down: true)
+  frame centro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

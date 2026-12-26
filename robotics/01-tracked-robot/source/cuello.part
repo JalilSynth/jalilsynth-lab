@@ -1,0 +1,22 @@
+partdown 3
+part "Cuello" {
+  material "PETG"
+  color "#e9694a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param radio_disco = 21 mm in 19..21.5 mm "Radio del disco"
+  // Disco que se apoya en la liga enrollada del eje central: así giran juntos.
+  sketch disco_planta on xy { d = circle(r: radio_disco) }
+  disco = extrude(disco_planta, 3 mm)
+  sketch cono_perfil on xz { c = polygon([[0, 2 mm], [10 mm, 2 mm], [10 mm, 3 mm], [5 mm, 8 mm], [5 mm, 99.4 mm], [0, 99.4 mm]]) }
+  flecha = revolve(cono_perfil, axis: y)
+  // Punta cuadrada: la cabeza entra a presión suave y una chaveta la sujeta.
+  sketch punta_planta on flecha.top { q = rect(7 mm, 7 mm, corner: 0.6 mm) }
+  punta = extrude(punta_planta, 14 mm)
+  sketch chaveta_perfil on yz { c = circle(d: 1.95 mm, center: [0, 107.4 mm]) }
+  chaveta = cut(chaveta_perfil)
+  frame eje = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame chaveta_eje = place(origin: [0, 0, 107.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame cabeza = place(origin: [0, 0, 101.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

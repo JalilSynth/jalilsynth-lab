@@ -1,0 +1,35 @@
+partdown 3
+part "Rueda motriz" {
+  use eslabon = part("eslabon.part")
+  material "PETG"
+  color "#e9694a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param dientes: count = 8 in 7..9 "Dientes"
+  param grueso = 9 mm in 7..10 mm "Grueso del diente"
+  let paso = eslabon.paso
+  let primitivo = paso / 2 / sin(180 deg / dientes)
+  let cuerda = primitivo * cos(180 deg / dientes)
+  let asiento = eslabon.radio + 0.25 mm
+  let flanco = paso - eslabon.radio - 0.4 mm
+  // Cada diente es la intersección de dos arcos: así el eslabón entra y sale girando sin tropezar.
+  sketch corona on xy {
+    diente = circle(r: flanco, center: [cuerda, -paso / 2]) & circle(r: flanco, center: [cuerda, paso / 2]) & circle(r: cuerda + eslabon.radio - 0.8 mm)
+    hueco = circle(r: asiento, center: [cuerda, paso / 2])
+    disco = circle(r: cuerda - 1.2 mm)
+    ventanas = spin(circle(d: 4.6 mm, center: [12 mm, 0]), count: dientes)
+    outline = disco + spin(diente, count: dientes) - spin(hueco, count: dientes)
+  }
+  rueda = extrude(corona, grueso)
+  // Cono que acerca la rueda al chasis; con 45 grados se imprime sin soportes.
+  sketch cono_perfil on xz { c = polygon([[0, 5 mm], [16.5 mm, 5 mm], [16.5 mm, grueso], [8 mm, 18 mm], [8 mm, 20 mm], [0, 20 mm]]) }
+  cono = revolve(cono_perfil, axis: y)
+  sketch ventanas_planta on xy { v = spin(circle(d: 4.4 mm, center: [12 mm, 0]), count: dientes) }
+  ventanas = cut(ventanas_planta)
+  // Agujero con un lado plano: el eje y la rueda giran juntos.
+  sketch d_planta on xy { d = circle(d: 8.3 mm) & rect(20 mm, 20 mm, center: [0, 10 mm - 3.35 mm]) }
+  agujero = cut(d_planta)
+  suelo = chamfer(edges(rueda.start, rueda.sides), 0.4 mm)
+  frame eje = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

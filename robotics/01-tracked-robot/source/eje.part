@@ -1,0 +1,29 @@
+partdown 3
+part "Eje" {
+  material "PETG"
+  color "#f4ead6"
+  made by print(walls: 4, infill: 60)
+  or made by machine, material "6061-T6"
+  param diametro = 8 mm in 7..9 mm "Diámetro"
+  param largo = 114 mm in 100..130 mm "Largo"
+  let plano = 3.2 mm
+  // Barra con un lado plano: se imprime acostada y arrastra las ruedas sin tornillos.
+  sketch perfil on xz(largo / 2) { d = circle(d: diametro) & rect(20 mm, 20 mm, center: [0, 10 mm - plano]) }
+  barra = extrude(perfil, largo, down: true)
+  // Agujeros para las chavetas de filamento: cuatro para las ruedas y uno para enganchar la liga.
+  sketch agujeros_planta on xy(4.05 mm) { h = repeat(circle(d: 2.15 mm), at: [[0, 54.4 mm], [0, -54.4 mm], [0, 47.5 mm], [0, -47.5 mm], [0, -13 mm]]) }
+  // why: se angostan hacia el lado plano para que la chaveta se atore al empujarla.
+  chavetas = cut(agujeros_planta, depth: 7.3 mm, draft: 1.5 deg)
+  puntas = chamfer(edges(barra.start + barra.end, barra.sides), 0.6 mm)
+  frame centro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame izq = place(origin: [0, 52.4 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame der = place(origin: [0, -52.4 mm, 0], z: [0, -1, 0], x: [-1, 0, 0])
+  frame motriz_izq = place(origin: [0, 45.5 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame motriz_der = place(origin: [0, -45.5 mm, 0], z: [0, -1, 0], x: [-1, 0, 0])
+  frame ch_a = place(origin: [0, 54.4 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ch_b = place(origin: [0, -54.4 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ch_c = place(origin: [0, 47.5 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ch_d = place(origin: [0, -47.5 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ch_liga = place(origin: [0, -13 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -plano], z: [0, 0, -1])
+}

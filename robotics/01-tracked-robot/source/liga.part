@@ -1,0 +1,9 @@
+partdown 3
+part "Liga (80 a 90 mm de largo plana)" {
+  material "Natural rubber" (density: 950 kg/m3, modulus: 1.5 MPa, yield: 15 MPa)
+  color "#c9a66b"
+  bought
+  // Dibujada estirada, del eje motriz al poste.
+  lazo = tube(along: [[-58 mm, -9.1 mm, 37.9 mm], [44 mm, -9.1 mm, 35.4 mm], [44 mm, -16.9 mm, 35.4 mm], [-58 mm, -16.9 mm, 37.9 mm]], d: 1.6 mm, bend: 3.8 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
